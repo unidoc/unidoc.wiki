@@ -68,4 +68,10 @@ Should start with:
 package ...
 ```
 
+## 9. Avoid use of dot imports in new code.
+Our goal is to eliminate use of dot imports in the code base over time.
+While dot imports between the model and core package are safe as we fully control both
+namespaces, it is not a recommended practice and will be refactored out progressively.
 
+This also helps making the interface of the core package simple so that code without
+dot import can be readable and simple to work with.
