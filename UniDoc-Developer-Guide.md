@@ -17,7 +17,8 @@ Overview:
 * [8. License header in each go file](#8-license-header-in-each-go-file)
 * [9. Avoid use of dot imports in new code.](#9-avoid-use-of-dot-imports-in-new-code)
 * [10. Include references to the PDF standard](#10-include-references-to-the-pdf-standard)
-* [11. Prefer type switches for multiple types.](#11-prefer-type-switches-for-multiple-types)
+* [11. Prefer type switches for multiple types](#11-prefer-type-switches-for-multiple-types)
+* [12. Doc comments](#12-doc-comments)
 
 ## 1. Follow recommended best practices
 We generally try to follow
@@ -173,3 +174,15 @@ func GetNumberAsFloat(obj PdfObject) (float64, error) {
 ```
 In general prefer switches to multiple if else as go checks for missed cases.
 
+## 12. Doc comments
+All exported names should have godoc-styled comment, as should any non-trivial unexported names.
+See https://golang.org/doc/effective_go.html#commentary for more information about commentary conventions.
+
+When referencing a variable in the godoc-styled comment, place the varialbe name in ticks, example:
+```go
+// newFontBaseFieldsFromPdfObject returns `fontObj` as a dictionary the common fields from that
+// dictionary in the fontCommon return.  If there is a problem an error is returned.
+// The fontCommon is the group of fields common to all PDF fonts.
+func newFontBaseFieldsFromPdfObject(fontObj core.PdfObject) (*core.PdfObjectDictionary, *fontCommon,
+	error) {
+```
