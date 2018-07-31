@@ -1,0 +1,175 @@
+# UniDoc Developer Guide
+The goal with this document is to define what conventions to follow when contributing to UniDoc.
+This helps unify the codebase and makes it easier for new contributors to get started.
+It can be referenced when reviewing Pull Requests.
+
+It is a work in progress that will evolve and improve over time. If there are any comments, feel to contact us or file an issue.
+
+Overview:
+
+* [1. Follow recommended best practices](#1-follow-recommended-best-practices)
+* [2. Use goimports](#2-use-goimports)
+* [3. go test passing at all times](#3-go-test-passing-at-all-times)
+* [4. go vet returning 0 issues](#4-go-vet-returning-0-issues)
+* [5. golint not regressing](#5-golint-not-regressing)
+* [6. Test coverage](#6-test-coverage)
+* [7. Keep PdfObject type conversions simple](#7-keep-pdfobject-type-conversions-simple)
+* [8. License header in each go file](#8-license-header-in-each-go-file)
+* [9. Avoid use of dot imports in new code.](#9-avoid-use-of-dot-imports-in-new-code)
+* [10. Include references to the PDF standard](#10-include-references-to-the-pdf-standard)
+* [11. Prefer type switches for multiple types.](#11-prefer-type-switches-for-multiple-types)
+
+## 1. Follow recommended best practices
+We generally try to follow
+https://github.com/golang/go/wiki/CodeReviewComments
+although there are a few exceptions, notably
+* We are flexible on the case of acronyms, for example we prefer "Pdf" in type names rather than "PDF", or "Id" rather than "ID"
+* Type names in unidoc should be explicit as the PDF standard has a plethora of data models that would get cluttered if trying to abbreviate each one. We believe we are following the approach of keeping it as simple as possible but no simpler than that.
+
+## 2. Use goimports.
+Run goimports to clean up imports and formatting within the entire project.
+
+## 3. go test passing at all times
+
+That is:
+
+```go test -v github.com/unidoc/unidoc/...```
+
+should pass (without exception).
+
+## 4. go vet returning 0 issues
+Go vet should be passing at all times.
+That is:
+
+```go vet github.com/unidoc/unidoc/...```
+
+should not return any issues.
+
+## 5. golint not regressing.
+Over time we hope to be fully (or mostly) compatible with golint, i.e. golint returning as few issues as possible.
+In a few cases we may filter the output of golint.
+
+Ensure that golint issue count is not increasing on new contributions. I.e.
+```golint github.com/unidoc/unidoc/... | wc -l```
+should be equal or lower.
+
+**TODO: List exceptions and update golint command with exclusions (using grep -v).**
+
+
+## 6. Test coverage.
+All code should have test coverage, aiming for 90% coverage, although flexible depending on complexity. We try to be practical: No need to test every single getter and setter.
+
+> TODO: Add a command to automatically check test coverage for PRs.
+
+In addition we 
+
+## 7. Keep PdfObject type conversions simple.
+Use utility functions when converting PdfObject's to specific type and minimize use of TraceToDirectObject.
+**(Applies to v3 only)**
+
+In v3 we have added type conversion functions that also perform tracing. Thus mostly eliminating the need to use  TraceToDirectObject. For instance the following code (v2)
+```go
+subtype, ok := core.TraceToDirectObject(obj).(*core.PdfObjectName)
+if !ok {
+	common.Log.Debug("Incompatibility ERROR: subtype not a name (%T) ", obj)
+	return nil, errors.New("Type check error")
+}
+```
+should be (v3)
+```go
+subtype, ok := core.GetNameVal(d.Get("Subtype"))
+if !ok {
+	common.Log.Debug("ERROR: Font Incompatibility. Subtype (Required) missing")
+	return nil, nil, ErrRequiredAttributeMissing
+}
+```
+The previous syntax is still supported although the new cleaner syntax is preferred for readability.
+
+More type conversion methods in package core (available in v3), function signatures:
+```go
+func GetBool(obj PdfObject) (bo *PdfObjectBool, found bool) {}
+func GetBoolVal(obj PdfObject) (b bool, found bool) {}
+func GetInt(obj PdfObject) (into *PdfObjectInteger, found bool) {}
+func GetIntVal(obj PdfObject) (val int, found bool) {}
+func GetFloat(obj PdfObject) (fo *PdfObjectFloat, found bool) {}
+func GetFloatVal(obj PdfObject) (val float64, found bool) {}
+func GetString(obj PdfObject) (so *PdfObjectString, found bool) {}
+func GetStringVal(obj PdfObject) (val string, found bool) {}
+func GetStringBytes(obj PdfObject) (val []byte, found bool) {}
+func GetName(obj PdfObject) (name *PdfObjectName, found bool) {}
+func GetArray(obj PdfObject) (arr *PdfObjectArray, found bool) {}
+func GetDict(obj PdfObject) (dict *PdfObjectDictionary, found bool) {}
+func GetIndirect(obj PdfObject) (ind *PdfIndirectObject, found bool) {}
+func GetStream(obj PdfObject) (stream *PdfObjectStream, found bool) {}
+func GetNumberAsFloat(obj PdfObject) (float64, error) {}
+func GetNumbersAsFloat(objects []PdfObject) (floats []float64, err error) {}
+func GetNumberAsInt64(obj PdfObject) (int64, error) {}
+```
+
+## 8. License header in each go file
+Ensure that the license header is present in the beginning of each go file before the package name.
+Should start with:
+```
+/*
+ * This file is subject to the terms and conditions defined in
+ * file 'LICENSE.md', which is part of this source code package.
+ */
+
+package ...
+```
+
+## 9. Avoid use of dot imports in new code.
+Our goal is to eliminate use of dot imports in the code base over time.
+While dot imports between the model and core package are safe as we fully control both
+namespaces, it is not a recommended practice and will be refactored out progressively.
+
+This also helps making the interface of the core package simple so that code without
+dot import can be readable and simple to work with.
+
+## 10. Include references to the PDF standard
+When implementing parts of the PDF standard, provide a reference to the section and page numbers.
+A short summary can also be provided where appropriate.
+
+By default we refer to the PDF32000_2008 standard, accessible [here](https://www.adobe.com/content/dam/acom/en/devnet/pdf/pdfs/PDF32000_2008.pdf).
+
+For example:
+```go
+// PdfFontDescriptor specifies metrics and other attributes of a font and 
+// can refer to a FontFile for embedded fonts.
+// 9.8 Font Descriptors (page 281)
+type PdfFontDescriptor struct {
+...
+}
+```
+
+When referencing newer standard such as ISO32000-2 (aka. PDF 2.0), specify that also, e.g.
+(ISO32000-2) and possibly any other information needed to find the right document such that the section
+and page numbers are accurate.
+
+## 11. Prefer type switches for multiple types.
+Use .(type) switches in preference to multiple type assertions, except if there is only a single type check.
+```go
+func GetNumberAsFloat(obj PdfObject) (float64, error) {
+	switch t := obj.(type) {
+	case *PdfObjectFloat:
+		return float64(*t), nil
+	case *PdfObjectInteger:
+		return float64(*t), nil
+	}
+	return 0, ErrNotANumber
+}
+```
+rather than
+```go
+func GetNumberAsFloat(obj PdfObject) (float64, error) {
+	if t, ok := obj.(*PdfObjectFloat); ok {
+		return float64(*t), nil
+      }
+	if t, ok := obj.(*PdfObjectInteger); ok {
+		return float64(*t), nil
+      }
+	return 0, ErrNotANumber
+}
+```
+In general prefer switches to multiple if else as go checks for missed cases.
+
