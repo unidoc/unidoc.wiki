@@ -189,3 +189,54 @@ When referencing a variable in the godoc-styled comment, place the varialbe name
 func newFontBaseFieldsFromPdfObject(fontObj core.PdfObject) (*core.PdfObjectDictionary, *fontCommon,
 	error) {
 ```
+
+## 13. Logging conventions.
+There are 3 primary log levels.
+
+```go
+type Logger interface {
+	// Error logs system or other critical errors. Intended to be used for system errors, rather than PDF
+	// incompatibility errors (prefer Debug for that).
+	Error(format string, args ...interface{})
+
+	// Debug logs debug messages that are intended to assist with troubleshooting during development. Expected
+	// to report messages infrequently (compared to Trace).
+        // Should also indicate incompatibilities such as when documents not following the PDF standard.
+	Debug(format string, args ...interface{})
+
+	// Trace logs debug messages with a pretty high frequency. Intended for understanding program flow, when
+	// debugging tricky PDF files. Typically leaves a large number of messages and trace logs can grow large.
+	Trace(format string, args ...interface{})
+}
+```
+
+Example logging a PDF incompatibility where flow is not stopped
+```go
+if len(*name) > 127 {
+	common.Log.Debug("INCOMPATIBLE: Name too long (%s)", *name)
+}
+```
+or when flow is stopped (due to PDF file error)
+```go
+encoder, err := NewEncoderFromStream(streamObj)
+if err != nil {
+	common.Log.Debug("ERROR: Stream decoding failed: %v", err)
+	return nil, err
+}
+```
+
+Error is intended to report critical errors, while we always pass the error upwards.
+```go
+// Load the image with default handler.
+img, err := model.ImageHandling.Read(imgReader)
+if err != nil {
+	common.Log.Error("Error loading image: %s", err)
+	return nil, err
+}
+```
+
+Trace outputs frequent information to help follow the flow, e.g.
+```go
+bb, _ := parser.reader.Peek(100)
+common.Log.Trace("OBJ peek \"%s\"", string(bb))
+```
