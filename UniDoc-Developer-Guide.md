@@ -19,6 +19,7 @@ Overview:
 * [10. Include references to the PDF standard](#10-include-references-to-the-pdf-standard)
 * [11. Prefer type switches for multiple types](#11-prefer-type-switches-for-multiple-types)
 * [12. Doc comments](#12-doc-comments)
+* [13. Logging conventions](#13-logging-conventions)
 
 ## 1. Follow recommended best practices
 We generally try to follow
