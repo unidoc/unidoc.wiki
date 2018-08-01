@@ -50,7 +50,9 @@ should not return any issues.
 Over time we hope to be fully (or at least mostly) compatible with golint, i.e. golint returning as few issues as possible.
 
 Ensure that golint issue count is not increasing on new contributions. I.e.
-```golint github.com/unidoc/unidoc/... | wc -l```
+```
+golint github.com/unidoc/unidoc/... | wc -l
+```
 should be equal or lower as the base branch that the PR is made to (typically master).
 
 ## 6. Test coverage.
