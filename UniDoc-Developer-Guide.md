@@ -47,22 +47,23 @@ That is:
 should not return any issues.
 
 ## 5. golint not regressing.
-Over time we hope to be fully (or mostly) compatible with golint, i.e. golint returning as few issues as possible.
-In a few cases we may filter the output of golint.
+Over time we hope to be fully (or at least mostly) compatible with golint, i.e. golint returning as few issues as possible.
 
 Ensure that golint issue count is not increasing on new contributions. I.e.
 ```golint github.com/unidoc/unidoc/... | wc -l```
-should be equal or lower.
-
-**TODO: List exceptions and update golint command with exclusions (using grep -v).**
-
+should be equal or lower as the base branch that the PR is made to (typically master).
 
 ## 6. Test coverage.
 All code should have test coverage, aiming for 90% coverage, although flexible depending on complexity. We try to be practical: No need to test every single getter and setter.
 
-> TODO: Add a command to automatically check test coverage for PRs.
+To assess test coverage, run
+```
+go test -cover github.com/unidoc/unidoc/...
+```
+on both the feature branch and compare with output from master.
+Ensure that there is no regression. Packages should aim for 90% coverage.
 
-In addition we 
+In addition to the go test coverage, we have benchmarks that test a large number of real PDF files from a PDF corpus to avoid regression and test for a lot of cases that can occur in complex PDF files made by many different sources.
 
 ## 7. Keep PdfObject type conversions simple.
 Use utility functions when converting PdfObject's to specific type and minimize use of TraceToDirectObject.
