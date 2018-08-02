@@ -207,7 +207,14 @@ func (stamp *PdfAnnotationStamp) ToPdfObject() core.PdfObject {
 }
 ```
 If the function that implements the interface has any unusual behavior then add a note of that in the
-comments as well.
+comments as well, e.g.
+```go
+// ToPdfObject implements interface PdfModel.
+// Note: Call the sub-annotation's ToPdfObject to set both the generic and non-generic information.
+func (a *PdfAnnotation) ToPdfObject() core.PdfObject {
+...
+}
+```
 
 
 ## 13. Logging conventions.
