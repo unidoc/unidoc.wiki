@@ -206,6 +206,8 @@ func (stamp *PdfAnnotationStamp) ToPdfObject() core.PdfObject {
 	return container
 }
 ```
+If the function that implements the interface has any unusual behavior then add a note of that in the
+comments as well.
 
 
 ## 13. Logging conventions.
