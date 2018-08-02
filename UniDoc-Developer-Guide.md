@@ -182,7 +182,7 @@ In general prefer switches to multiple if else as go checks for missed cases.
 All exported names should have godoc-styled comment, as should any non-trivial unexported names.
 See https://golang.org/doc/effective_go.html#commentary for more information about commentary conventions.
 
-When referencing a variable in the godoc-styled comment, place the varialbe name in ticks, example:
+When referencing a variable in the godoc-styled comment, place the variable name in ticks, example:
 ```go
 // newFontBaseFieldsFromPdfObject returns `fontObj` as a dictionary the common fields from that
 // dictionary in the fontCommon return.  If there is a problem an error is returned.
@@ -190,6 +190,23 @@ When referencing a variable in the godoc-styled comment, place the varialbe name
 func newFontBaseFieldsFromPdfObject(fontObj core.PdfObject) (*core.PdfObjectDictionary, *fontCommon,
 	error) {
 ```
+
+When documenting functions that implement an interface, place a comment indicating that
+the function implements the interface, e.g.
+```go
+// ToPdfObject implements interface PdfModel.
+func (stamp *PdfAnnotationStamp) ToPdfObject() core.PdfObject {
+	stamp.PdfAnnotation.ToPdfObject()
+	container := stamp.container
+	d := container.PdfObject.(*core.PdfObjectDictionary)
+	stamp.PdfAnnotationMarkup.appendToPdfDictionary(d)
+
+	d.SetIfNotNil("Subtype", core.MakeName("Stamp"))
+	d.SetIfNotNil("Name", stamp.Name)
+	return container
+}
+```
+
 
 ## 13. Logging conventions.
 There are 3 primary log levels.
