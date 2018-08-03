@@ -20,6 +20,7 @@ Overview:
 * [11. Prefer type switches for multiple types](#11-prefer-type-switches-for-multiple-types)
 * [12. Doc comments](#12-doc-comments)
 * [13. Logging conventions](#13-logging-conventions)
+* [14. Test and supplementary files.](#14-test-and-supplementary-files)
 
 ## 1. Follow recommended best practices
 We generally try to follow
@@ -267,3 +268,9 @@ Trace outputs frequent information to help follow the flow, e.g.
 bb, _ := parser.reader.Peek(100)
 common.Log.Trace("OBJ peek \"%s\"", string(bb))
 ```
+
+## 14. Test and supplementary files.
+Test and supplementary data should be placed in a _testdata_ folder under the relevant package.
+If used by more than one package, then can be placed in the _testdata_ folder of the more fitting
+package or a more toplevel _testdata_ folder, depending on what is the most fitting location for
+the files in question (e.g. what package uses those files the most etc).
