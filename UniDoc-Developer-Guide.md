@@ -15,7 +15,7 @@ Overview:
 * [6. Test coverage](#6-test-coverage)
 * [7. Keep PdfObject type conversions simple](#7-keep-pdfobject-type-conversions-simple)
 * [8. License header in each go file](#8-license-header-in-each-go-file)
-* [9. Avoid use of dot imports in new code.](#9-avoid-use-of-dot-imports-in-new-code)
+* [9. Avoid use of dot imports in new code](#9-avoid-use-of-dot-imports-in-new-code)
 * [10. Include references to the PDF standard](#10-include-references-to-the-pdf-standard)
 * [11. Prefer type switches for multiple types](#11-prefer-type-switches-for-multiple-types)
 * [12. Doc comments](#12-doc-comments)
