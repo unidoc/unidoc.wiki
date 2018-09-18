@@ -20,7 +20,7 @@ Overview:
 * [11. Prefer type switches for multiple types](#11-prefer-type-switches-for-multiple-types)
 * [12. Doc comments](#12-doc-comments)
 * [13. Logging conventions](#13-logging-conventions)
-* [14. Test and supplementary files.](#14-test-and-supplementary-files)
+* [14. Test and supplementary files](#14-test-and-supplementary-files)
 * [15. TODO/FIXME/NOTE comments should refer to author by GitHub handle](#15-todofixmenote-comments-should-refer-to-author-by-github-handle)
 
 ## 1. Follow recommended best practices
