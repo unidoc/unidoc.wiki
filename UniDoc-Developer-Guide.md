@@ -21,6 +21,7 @@ Overview:
 * [12. Doc comments](#12-doc-comments)
 * [13. Logging conventions](#13-logging-conventions)
 * [14. Test and supplementary files.](#14-test-and-supplementary-files)
+* [15. TODO/FIXME/NOTE comments should refer to author by GitHub handle](#15-todofixmenote-comments-should-refer-to-author-by-github-handle)
 
 ## 1. Follow recommended best practices
 We generally try to follow
@@ -274,3 +275,11 @@ Test and supplementary data should be placed in a _testdata_ folder under the re
 If used by more than one package, then can be placed in the _testdata_ folder of the more fitting
 package or a more toplevel _testdata_ folder, depending on what is the most fitting location for
 the files in question (e.g. what package uses those files the most etc).
+
+## 15. TODO/FIXME/NOTE comments should refer to author by GitHub handle.
+For example
+```go
+// FIXME(gunnsth): Not working for case t = 3.
+```
+Also, let's use the tags TODO/FIXME/NOTE and avoid XXX as the meaning is more clear.
+
