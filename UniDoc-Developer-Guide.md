@@ -22,6 +22,7 @@ Overview:
 * [13. Logging conventions](#13-logging-conventions)
 * [14. Test and supplementary files](#14-test-and-supplementary-files)
 * [15. TODO/FIXME/NOTE comments should refer to author by GitHub handle](#15-todofixmenote-comments-should-refer-to-author-by-github-handle)
+* [16. Error handling - don't panic](#16-error-handling---dont-panic)
 
 ## 1. Follow recommended best practices
 We generally try to follow
@@ -282,4 +283,57 @@ For example
 // FIXME(gunnsth): Not working for case t = 3.
 ```
 Also, let's use the tags TODO/FIXME/NOTE and avoid XXX as the meaning is more clear.
+
+## 16. Error handling - don't panic
+We don't use `panic` under any circumstances. The library should never crash due to a bogus input file.
+
+Errors should generally be passed up the stack
+```go
+err := doStuff()
+if err != nil {
+  common.Log.Debug("ERROR: doStuff failed: %v", err)
+  return err
+}
+```
+
+When an error occurs we log an error in Debug mode. We use Debug mode because the error is associated with the input PDF file (not a system error).
+```
+name, ok := op.Params[0].(*PdfObjectName)
+if !ok {
+	common.Log.Debug("ERROR: CS command with invalid parameter, skipping over")
+	return errors.New("type check error")
+}
+```
+
+Unfortunately, deviations from the PDF standard are quite common in PDF files.  Thus, in some cases we may
+choose to ignore an error. In those cases we log a debug message and return out or continue (depending on context).
+```go
+…
+} else {
+	common.Log.Debug("ERROR: --------INVALID TYPE XrefStm invalid?-------")
+	// Continue, we do not define anything -> null object.
+	// 7.5.8.3:
+	//
+	// In PDF 1.5 through PDF 1.7, only types 0, 1, and 2 are
+	// allowed. Any other value shall be interpreted as a
+	// reference to the null object, thus permitting new entry
+	// types to be defined in the future.
+	continue
+}
+```
+
+In some cases we back out and use a default value.
+```go
+fVal, err := strconv.ParseFloat(numStr, 64)
+if err != nil {
+	common.Log.Debug("Error parsing number %q err=%v. Using 0.0. Output may be incorrect", numStr, err)
+ 	fVal = 0.0
+	err = nil
+}
+return core.MakeFloat(fVal), nil
+```
+
+This is never a preferred approach. We always start by handling errors heads on, i.e. passing them up the stack. Only when we find that a significant number of PDF files (that are considered acceptable by mainstream programs) fail as a result, we consider implementing this kind of compatibility hack/workaround.
+
+
 
