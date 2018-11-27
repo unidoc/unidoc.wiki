@@ -23,6 +23,8 @@ Overview:
 * [14. Test and supplementary files](#14-test-and-supplementary-files)
 * [15. TODO/FIXME/NOTE comments should refer to author by GitHub handle](#15-todofixmenote-comments-should-refer-to-author-by-github-handle)
 * [16. Error handling - don't panic](#16-error-handling---dont-panic)
+* [17. Variable declarations](#17-variable-declarations)
+
 
 ## 1. Follow recommended best practices
 We generally try to follow
@@ -334,6 +336,100 @@ return core.MakeFloat(fVal), nil
 ```
 
 This is never a preferred approach. We always start by handling errors heads on, i.e. passing them up the stack. Only when we find that a significant number of PDF files (that are considered acceptable by mainstream programs) fail as a result, we consider implementing this kind of compatibility hack/workaround.
+
+## 17. Variable declarations.
+
+A basic knowledge of type inference as per https://tour.golang.org/basics/14 is assumed (for int, float64).
+
+When declaring and initializing variables, follow the convention of declaring what matters, e.g.
+make the value and type explicit if it matters.
+
+i) If the initial value matters, make it explicit
+```go
+i := 0
+```
+ii) If the type matters, make it explicit
+```go
+var offset uint64
+```
+iii) If both initial value and type matters, make both explicit (except if obvious: bool, string, int, float64)
+```go
+offset := uint64(0)
+useX := false
+```
+Cases where it is obvious (type inference)
+```go
+pi := 3.14  // float64
+i := 0 // int
+str := "string of runes" // string
+useBorders := false // bool
+```
+
+iv) If the initial value does not matter declare using `var`.
+```go
+var i int
+```
+
+v) When declaring multiple variables that are related, enclose within a var block.  See also
+https://golang.org/doc/effective_go.html#commentary
+
+vi) When declaring empty slices, prefer
+```go
+var t []string
+```
+over 
+```go
+t := []string{}
+```
+as per https://github.com/golang/go/wiki/CodeReviewComments#declaring-empty-slices
+
+vii) Empty maps
+When the map size is known a-priori, use
+```go
+  m := make(map[x]y, 10)
+```
+otherwise prefer
+```go
+  m := map[x]y{}
+```
+over
+```go
+  m := make(map[x]y)
+```
+although in terms of performance it is equivalent and only a matter or preference. For consistency most of unidoc code uses the recommended approach.
+
+
+# Examples
+
+1. Iterator - initial value matters.
+```go
+for i := 0; i < 20; i++ { ... }
+```
+
+2. Default value - can change based on logic - initial value matters, type matters, float64 - inferred.
+```go
+tx := 2.0 // Default offset.
+if condition {
+    tx += 1.0
+}
+```
+
+3. Variable declaration where initial value does not matter.
+```go
+var alignment quadding
+if condition {
+   alignment = quaddingLeft
+} else {
+  alignment = quaddingRight
+}
+```
+although this could be better written as
+```go
+alignment := quaddingRight
+if condition {
+  alignment = quaddingLeft
+}
+```
 
 
 
