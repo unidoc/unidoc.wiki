@@ -24,7 +24,7 @@ Overview:
 * [15. TODO/FIXME/NOTE comments should refer to author by GitHub handle](#15-todofixmenote-comments-should-refer-to-author-by-github-handle)
 * [16. Error handling - don't panic](#16-error-handling---dont-panic)
 * [17. Variable declarations](#17-variable-declarations)
-* [18. Avoid unnecessary dependencies](18-avoid-unnecessary-dependencies)
+* [18. Avoid unnecessary dependencies](#18-avoid-unnecessary-dependencies)
 
 
 ## 1. Follow recommended best practices
