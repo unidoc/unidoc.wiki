@@ -391,13 +391,23 @@ When the map size is known a-priori, use
 ```
 otherwise prefer
 ```go
-  m := map[x]y{}
+  m := make(map[x]y)
 ```
 over
 ```go
-  m := make(map[x]y)
+  m := map[x]y{}
 ```
 although in terms of performance it is equivalent and only a matter or preference. For consistency most of unidoc code uses the recommended approach.
+
+For maps with pre-defined data, use a map literal:
+```go
+commits := map[string]int{
+    "rsc": 3711,
+    "r":   2138,
+    "gri": 1908,
+    "adg": 912,
+}
+```
 
 
 # Examples
